@@ -1,3 +1,8 @@
+package restaurant.ui;
+
+import restaurant.common.*;
+import restaurant.processor.RestaurantProcessor;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
@@ -19,13 +24,7 @@ public class UI {
     public void doRestaurantInfo(Scanner scanner){
         System.out.println("Enter a restaurant name: ");
         String name = scanner.nextLine().trim();
-        Optional<RestaurantSummary> summary = Optional.empty();
-        for (Rating r : processor.ratings) {
-            if (RestaurantProcessor.sameText(r.restaurant, name)) {
-                summary = Optional.of(processor.buildSummary(r));
-                break;
-            }
-        }
+        Optional<RestaurantSummary> summary = processor.getRestaurantInfo(name);
         System.out.println(summary.get());
     }
 

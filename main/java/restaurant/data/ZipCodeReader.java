@@ -1,3 +1,6 @@
+package restaurant.data;
+
+import restaurant.common.ZipCode;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
@@ -30,7 +33,7 @@ public class ZipCodeReader {
                     boroughIndex = i;
                 } else if (tok[i].equals("Neighborhood")) {
                     neighborhoodIndex = i;
-                } else if (tok[i].equals("ZipCode")) {
+                } else if (tok[i].equals("restaurant.common.ZipCode")) {
                     zipIndex = i;
                 }
             }

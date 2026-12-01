@@ -1,3 +1,7 @@
+package restaurant.processor;
+
+import restaurant.common.*;
+import restaurant.data.*;
 import java.util.*;
 
 
@@ -91,5 +95,14 @@ public class RestaurantProcessor {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(label + " must not be empty.");
         }
+    }
+
+    public Optional<RestaurantSummary> getRestaurantInfo(String name){
+        for(Rating r : ratings){
+            if(sameText(r.restaurant, name)){
+                return Optional.of(buildSummary(r));
+            }
+        }
+        return Optional.empty();
     }
 }
