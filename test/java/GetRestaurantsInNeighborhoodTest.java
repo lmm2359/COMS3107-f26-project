@@ -5,6 +5,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import restaurant.common.*;
+import restaurant.data.*;
+import restaurant.processor.*;
+
 class GetRestaurantsInNeighborhoodTest {
 
     // ------------------------------------------------------------------

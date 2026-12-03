@@ -1,3 +1,7 @@
+import restaurant.common.*;
+import restaurant.data.*;
+import restaurant.processor.*;
+
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;

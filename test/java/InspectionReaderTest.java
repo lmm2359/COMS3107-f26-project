@@ -10,6 +10,10 @@ import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import restaurant.common.*;
+import restaurant.data.*;
+import restaurant.processor.*;
+
 class InspectionReaderTest {
 
     private static final String HEADER =

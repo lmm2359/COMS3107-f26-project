@@ -1,5 +1,4 @@
 package restaurant.processor;
-
 import restaurant.common.*;
 import restaurant.data.*;
 import java.util.*;
@@ -55,12 +54,7 @@ public class RestaurantProcessor {
             }
         }
 
-        results.sort(new Comparator<RestaurantSummary>() {
-            @Override
-            public int compare(RestaurantSummary a, RestaurantSummary b) {
-                return a.restaurant.compareToIgnoreCase(b.restaurant);
-            }
-        });
+        results.sort((a, b) ->a.restaurant.compareToIgnoreCase(b.restaurant));
         return results;
     }
 
