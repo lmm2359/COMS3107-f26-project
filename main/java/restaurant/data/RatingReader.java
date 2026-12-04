@@ -16,7 +16,7 @@ public class RatingReader {
     }
 
     public List<Rating> readRatings(){
-        if (filename.isBlank())
+        if (filename == null || filename.isBlank())
             throw new IllegalArgumentException("File name is not valid.");
 
         List<Rating> ratings = new ArrayList<>();
@@ -53,6 +53,10 @@ public class RatingReader {
                 String line = scanner.nextLine();
                 tok = line.split(",");
 
+                //skip lines that contain too few columns
+                if (tok.length < 5) {
+                    continue;
+                }
 
                 Rating r = new Rating();
                 r.restaurant = tok[restaurantIndex].trim();
