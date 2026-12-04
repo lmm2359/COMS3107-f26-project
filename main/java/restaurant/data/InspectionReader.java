@@ -23,6 +23,12 @@ public class InspectionReader {
         try (Scanner scanner = new Scanner(new File(filename))) {
 
             String header = scanner.nextLine();
+
+            //check that header is case-insensitive
+            if (!header.equals(header.toUpperCase())) {
+                throw new IllegalStateException("Header is not case-insensitive");
+            }
+
             String[] tok = splitCsvLine(header);
 
             int restaurantIndex = -1;
@@ -57,6 +63,12 @@ public class InspectionReader {
                 }
             }
 
+            //check that all required columns were found
+            if (restaurantIndex == -1 || boroughIndex == -1 || streetIndex == -1 || zipIndex == -1 || violationIndex == -1 ||
+                    flagIndex == -1 || scoreIndex == - 1 || gradeIndex == -1 || gradeDateIndex == -1) {
+                throw new IllegalStateException("CSV header is missing required columns.");
+            }
+
 
 
             while (scanner.hasNextLine()) {
@@ -85,7 +97,7 @@ public class InspectionReader {
             }
 
         } catch (FileNotFoundException e){
-            throw new IllegalArgumentException("File not found: " + filename);
+            throw new IllegalStateException("File not found: " + filename);
         }
 
         return inspections;
