@@ -52,7 +52,7 @@ public class UI {
     }
 
     public void showNoDataFound(){
-        System.out.println("No Data Found");
+        System.out.println("No data found");
     }
 
     public void start() {
