@@ -1,0 +1,15 @@
+common errors:
+
+-a common error overall was the code throwing the wrong kind of exception, like throwing IllegalArgument when
+the test case expects IllegalState
+-often fixing one issue caused many failed tests to pass
+
+issues validating file name:
+-not checking for null before checking for blank
+-throwing null pointer exception for both instead of illegal argument
+
+issues validating columns:
+-not checking that each required column was found in header
+-not checking that the number of rows in each line were valid
+-having the wrong text to identify the column type
+
