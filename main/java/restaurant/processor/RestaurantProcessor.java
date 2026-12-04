@@ -92,6 +92,7 @@ public class RestaurantProcessor {
     }
 
     public Optional<RestaurantSummary> getRestaurantInfo(String name){
+        requireNonBlank(name, "Restaurant Name");
         for(Rating r : ratings){
             if(sameText(r.restaurant, name)){
                 return Optional.of(buildSummary(r));
