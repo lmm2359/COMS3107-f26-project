@@ -13,3 +13,6 @@ issues validating columns:
 -not checking that the number of rows in each line were valid
 -having the wrong text to identify the column type
 
+issues validating data:
+-not ignoring case when supposed to
+-not ignoring whitespace when supposed to
