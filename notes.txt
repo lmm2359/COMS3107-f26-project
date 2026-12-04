@@ -22,3 +22,11 @@ Notes on Part 1.1 fixing test cases:
     issues validating data:
         -not ignoring case when supposed to
         -not ignoring whitespace when supposed to
+
+Part 1.5 User Input notes:
+    -all changes were in the UI
+    -had to add .toUpperCase() to names
+    -had to add empty object checking to display "No Data Found"
+    -had to make the menu start over if there was an invalid input
+    -after adding these, a new error showed up in GetRestaurantInfoTest that required me editing RestaurantProcessor to check
+      for blank restaurant names (not sure if I just missed this before?)

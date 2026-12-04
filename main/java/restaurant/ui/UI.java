@@ -18,25 +18,41 @@ public class UI {
         System.out.println("Enter a restaurant name: ");
         String name = scanner.nextLine().trim();
         Optional<Inspection> inspection = processor.getInspectionForRestaurant(name.toUpperCase());
+        if (inspection.isEmpty()){
+            showNoDataFound();
+            return;
+        }
         System.out.println(inspection.get());
     }
 
     public void doRestaurantInfo(Scanner scanner){
         System.out.println("Enter a restaurant name: ");
         String name = scanner.nextLine().trim();
-        Optional<RestaurantSummary> summary = processor.getRestaurantInfo(name);
+        Optional<RestaurantSummary> summary = processor.getRestaurantInfo(name.toUpperCase());
+        if (summary.isEmpty()){
+            showNoDataFound();
+            return;
+        }
         System.out.println(summary.get());
     }
 
     public void doRestaurantsInNeighborhood(Scanner scanner){
         System.out.println("Enter a neighborhood name: ");
         String name = scanner.nextLine().trim();
-        List<RestaurantSummary> list = processor.getRestaurantsInNeighborhood(name);
+        List<RestaurantSummary> list = processor.getRestaurantsInNeighborhood(name.toUpperCase());
+        if (list.isEmpty()){
+            showNoDataFound();
+            return;
+        }
         list.forEach(r -> System.out.println(r));
     }
 
     public void showMenu(){
         System.out.println("1: Show inspection for restaurant\n2: Show restaurant info\n3: Get restaurants in neighborhood\n0: Exit");
+    }
+
+    public void showNoDataFound(){
+        System.out.println("No Data Found");
     }
 
     public void start() {
@@ -54,6 +70,8 @@ public class UI {
                 doRestaurantsInNeighborhood(scanner);
             } else if (option == 0){
                 break;
+            }else{
+                System.out.println("Invalid selection");
             }
         }
 
