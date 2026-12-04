@@ -1,18 +1,24 @@
-common errors:
+Notes on Part 1.1 fixing test cases:
 
--a common error overall was the code throwing the wrong kind of exception, like throwing IllegalArgument when
-the test case expects IllegalState
--often fixing one issue caused many failed tests to pass
+    notes:
+    -there were often multiple assertion statements in one junit method but they checked the same object
+    -by the time I got to the last test which was GetRestaurantsInNeighborhood test, there were no errors in it.
 
-issues validating file name:
--not checking for null before checking for blank
--throwing null pointer exception for both instead of illegal argument
+    common errors:
 
-issues validating columns:
--not checking that each required column was found in header
--not checking that the number of rows in each line were valid
--having the wrong text to identify the column type
+    -a common error overall was the code throwing the wrong kind of exception, like throwing IllegalArgument when
+    the test case expects IllegalState
+    -often fixing one issue caused many failed tests to pass
 
-issues validating data:
--not ignoring case when supposed to
--not ignoring whitespace when supposed to
+    issues validating file name:
+        -not checking for null before checking for blank
+        -throwing null pointer exception for both instead of illegal argument
+
+    issues validating columns:
+        -not checking that each required column was found in header
+        -not checking that the number of rows in each line were valid
+        -having the wrong text to identify the column type
+
+    issues validating data:
+        -not ignoring case when supposed to
+        -not ignoring whitespace when supposed to
