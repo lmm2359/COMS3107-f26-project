@@ -1,6 +1,8 @@
 package restaurant.processor;
 import restaurant.common.*;
 import restaurant.data.*;
+
+import javax.print.DocFlavor;
 import java.util.*;
 
 
@@ -44,41 +46,88 @@ public class RestaurantProcessor {
         return results;
     }
 
-    public List<RestaurantSummary> getBestRestaurantsByCuisineInNeighborhood(String neighborhood) {
+    public Map<String,Set<RestaurantSummary>> getBestRestaurantsByCuisineInNeighborhood(String neighborhood) {
         requireNonBlank(neighborhood, "Neighborhood");
         List<RestaurantSummary> results = getRestauarantsInNeighborhoodList(neighborhood);
 
-        // return empty list if no restaurants for that neighborhood are found
+        // return null if no restaurants for that neighborhood are found
         if (results.isEmpty()) {
-            return results;
+            return null;
         }
 
-        //sort by cuisine and rating
-        results.sort((a, b) -> {
-            int cmp = a.cuisine.compareToIgnoreCase(b.cuisine);
-            if (cmp != 0) {
-                return cmp;
-            }
-            // if they are the same cuisine, sort by rating using string comparison, highest to lowest
-            return -1 * a.rating.compareToIgnoreCase(b.rating);
-        });
-
-        //find highest rated restaurant for each cuisine
-        List<RestaurantSummary> finalList = new ArrayList<>();
+        //creating a map where the type of cuisine is the key and the value is a set containing the restaurant(s) with the highest rating
+        Map<String, Set<RestaurantSummary>> resultMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
         for (RestaurantSummary r : results) {
+            double currentRating;
             //first check that the rating is a number, because there are some errors in the data
-            if ( Character.isLetter(r.rating.charAt(0))){
+            try {
+                currentRating = Double.parseDouble(r.rating);
+            } catch (NumberFormatException e) {
                 continue;
             }
-            //add it to the final list if it is the first restaurant of that cuisine type, since they are in descending order
-            if (finalList.isEmpty() || !r.cuisine.equalsIgnoreCase(finalList.getLast().cuisine)) {
-                finalList.add(r);
-            } else if (r.rating.equalsIgnoreCase(finalList.getLast().rating)) {
-                //if there are more than 1 restaurants of the same cuisine with the highest rating include all of them
+
+            String currentCuisine = r.cuisine.trim();
+            //if the cuisine type is already in the map, compare this restaurant with its set, otherwise add to map
+            if (resultMap.containsKey(currentCuisine)) {
+
+                //convert the rating of the first item in the value set to double for comparisons
+                //this should never throw an exception because it is checked before object is added to map
+                double mappedRating = Double.parseDouble(resultMap.get(currentCuisine).iterator().next().rating);
+                //if the current restaurant has a higher rating than the rating stored in the map, replace it with a new set containing the current restaurant
+                if (currentRating - mappedRating > 0.001) {
+                    Set<RestaurantSummary> newSet = new HashSet<>();
+                    newSet.add(r);
+                    resultMap.put(currentCuisine,newSet);
+                    break;
+                }else if (Math.abs(currentRating - mappedRating) < 0.001 ){
+                    //if the current rating is the same as that of the existing restaurant(s) add to set
+                    resultMap.get(currentCuisine).add(r);
+                }
+
+            }else{
+                Set<RestaurantSummary> newSet = new HashSet<>();
+                newSet.add(r);
+                resultMap.put(currentCuisine,newSet);
+            }
+        }
+        return resultMap;
+    }
+
+    public List<RestaurantSummary> getRestaurantsInNeighborhoodByPriceLevel(String neighborhood, int priceLevelTarget) {
+        List<RestaurantSummary> neighborhoodRestaurants = getRestauarantsInNeighborhoodList(neighborhood);
+
+        // return empty list if no restaurants for that neighborhood are found
+        if (neighborhoodRestaurants.isEmpty()) {
+            return neighborhoodRestaurants;
+        }
+
+        // sort restaurants by ascending price level
+        neighborhoodRestaurants.sort( (a,b) -> -1 * a.priceLevel.compareToIgnoreCase(b.priceLevel));
+
+        // only take restaurants that are at or below the given price level
+        List<RestaurantSummary> finalList = new ArrayList<>();
+        boolean atLevel = false;
+        for (RestaurantSummary r : neighborhoodRestaurants) {
+            //first check that the price level is a number, because there are some errors in the data
+            int currentLevel;
+            try {
+                currentLevel = Integer.parseInt(r.priceLevel);
+            } catch (NumberFormatException e) {
+                continue;
+            }
+
+            // since they are sorted by decreasing level, once we get to the specified level we can stop comparing
+            if (!atLevel){
+                if (currentLevel <= priceLevelTarget) {
+                    atLevel = true;
+                    finalList.add(r);
+                }
+            }else{
                 finalList.add(r);
             }
         }
+
         return finalList;
     }
 
@@ -99,41 +148,6 @@ public class RestaurantProcessor {
         }
 
         return results;
-    }
-
-    public List<RestaurantSummary> getRestaurantsInNeighborhoodByPriceLevel(String neighborhood, String priceLevelTarget) {
-        List<RestaurantSummary> neighborhoodRestaurants = getRestauarantsInNeighborhoodList(neighborhood);
-
-        // return empty list if no restaurants for that neighborhood are found
-        if (neighborhoodRestaurants.isEmpty()) {
-            return neighborhoodRestaurants;
-        }
-
-        // sort restaurants by ascending price level
-        neighborhoodRestaurants.sort( (a,b) -> -1 * a.priceLevel.compareToIgnoreCase(b.priceLevel));
-
-        // only take restaurants that are at or below the given price level
-        List<RestaurantSummary> finalList = new ArrayList<>();
-        boolean atLevel = false;
-        for (RestaurantSummary r : neighborhoodRestaurants) {
-            //first check that the price level is a number, because there are some errors in the data
-            if ( Character.isLetter(r.rating.charAt(0))){
-                continue;
-            }
-
-            // since they are sorted by decreasing level, once we get to the specified level we can stop comparing
-            if (!atLevel){
-                if (r.priceLevel.compareTo(priceLevelTarget) <= 0) {
-                    atLevel = true;
-                    finalList.add(r);
-                }else{
-                    continue;
-                }
-            }
-            finalList.add(r);
-        }
-
-        return finalList;
     }
 
     // ---------------------------------------------------------------------

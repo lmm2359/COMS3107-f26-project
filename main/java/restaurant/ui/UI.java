@@ -3,9 +3,7 @@ package restaurant.ui;
 import restaurant.common.*;
 import restaurant.processor.RestaurantProcessor;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.Scanner;
+import java.util.*;
 
 public class UI {
     private RestaurantProcessor processor;
@@ -50,25 +48,28 @@ public class UI {
     public void doBestRestaurantsByCuisineInNeighborhood(Scanner scanner) {
         System.out.println("Enter a neighborhood name: ");
         String name = scanner.nextLine().trim();
-        List<RestaurantSummary> list = processor.getBestRestaurantsByCuisineInNeighborhood(name.toUpperCase());
-        if (list.isEmpty()){
+        Map<String, Set<RestaurantSummary>> result = processor.getBestRestaurantsByCuisineInNeighborhood(name.toUpperCase());
+        if (result == null){
             System.out.println("No restaurants found");
             return;
         }
-        list.forEach(r -> System.out.println(r));
+        result.forEach((key, value) -> {
+                    for (RestaurantSummary rs : value) {
+                        System.out.println(rs);
+                    }
+        });
     }
 
     public void doRestaurantsInNeighborhoodByPriceLevel(Scanner scanner) {
         System.out.println("Enter a neighborhood name: ");
         String name = scanner.nextLine().trim();
-
-        String priceLevel = "";
         boolean validPriceLevel = false;
+        int level = 0;
         while (!validPriceLevel) {
             System.out.println("Enter a price level (an integer 1 to 4): ");
-            priceLevel = scanner.nextLine().trim();
+            String priceLevel = scanner.nextLine().trim();
             try{
-                int level = Integer.parseInt(priceLevel);
+                level = Integer.parseInt(priceLevel);
                 if (level > 0 && level < 5) {
                     validPriceLevel = true;
                 }else{
@@ -78,7 +79,7 @@ public class UI {
                 System.out.println("Invalid selection");
             }
         }
-        List<RestaurantSummary> list = processor.getRestaurantsInNeighborhoodByPriceLevel(name, priceLevel);
+        List<RestaurantSummary> list = processor.getRestaurantsInNeighborhoodByPriceLevel(name, level);
 
         if (list.isEmpty()){
             System.out.println("No restaurants found");
@@ -125,7 +126,6 @@ public class UI {
                 System.out.println("Invalid selection");
             }
         }
-
     }
 }
 
