@@ -49,7 +49,7 @@ public class UI {
         System.out.println("Enter a neighborhood name: ");
         String name = scanner.nextLine().trim();
         Map<String, Set<RestaurantSummary>> result = processor.getBestRestaurantsByCuisineInNeighborhood(name.toUpperCase());
-        if (result == null){
+        if (result == null || result.isEmpty()){
             System.out.println("No restaurants found");
             return;
         }
@@ -81,7 +81,7 @@ public class UI {
         }
         List<RestaurantSummary> list = processor.getRestaurantsInNeighborhoodByPriceLevel(name, level);
 
-        if (list.isEmpty()){
+        if (list == null || list.isEmpty()){
             System.out.println("No restaurants found");
             return;
         }

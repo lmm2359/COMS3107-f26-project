@@ -75,12 +75,12 @@ public class RestaurantProcessor {
                 //this should never throw an exception because it is checked before object is added to map
                 double mappedRating = Double.parseDouble(resultMap.get(currentCuisine).iterator().next().rating);
                 //if the current restaurant has a higher rating than the rating stored in the map, replace it with a new set containing the current restaurant
-                if (currentRating - mappedRating > 0.001) {
+                int comparison = Double.compare(currentRating,mappedRating);
+                if (comparison > 0) {
                     Set<RestaurantSummary> newSet = new HashSet<>();
                     newSet.add(r);
                     resultMap.put(currentCuisine,newSet);
-                    break;
-                }else if (Math.abs(currentRating - mappedRating) < 0.001 ){
+                }else if (comparison == 0){
                     //if the current rating is the same as that of the existing restaurant(s) add to set
                     resultMap.get(currentCuisine).add(r);
                 }
@@ -96,37 +96,32 @@ public class RestaurantProcessor {
 
     public List<RestaurantSummary> getRestaurantsInNeighborhoodByPriceLevel(String neighborhood, int priceLevelTarget) {
         List<RestaurantSummary> neighborhoodRestaurants = getRestauarantsInNeighborhoodList(neighborhood);
-
+        requireNonBlank(neighborhood, "Neighborhood");
+        if (priceLevelTarget < 1 || priceLevelTarget > 4) {
+            throw new IllegalArgumentException("Price level must be between 1 and 4.");
+        }
         // return empty list if no restaurants for that neighborhood are found
         if (neighborhoodRestaurants.isEmpty()) {
-            return neighborhoodRestaurants;
+            return null;
         }
 
-        // sort restaurants by ascending price level
-        neighborhoodRestaurants.sort( (a,b) -> -1 * a.priceLevel.compareToIgnoreCase(b.priceLevel));
+        //creating a hashmap of restaurants and their price levels as integers as to not modify the actual data's type
+        Map<RestaurantSummary,Integer> validRestaurants = new HashMap<>();
 
-        // only take restaurants that are at or below the given price level
-        List<RestaurantSummary> finalList = new ArrayList<>();
-        boolean atLevel = false;
-        for (RestaurantSummary r : neighborhoodRestaurants) {
-            //first check that the price level is a number, because there are some errors in the data
-            int currentLevel;
+        for (RestaurantSummary rs : neighborhoodRestaurants) {
             try {
-                currentLevel = Integer.parseInt(r.priceLevel);
+                int level = Integer.parseInt(rs.priceLevel);
+                if (level <= priceLevelTarget && level > 0) {
+                    validRestaurants.put(rs,level);
+                }
             } catch (NumberFormatException e) {
                 continue;
             }
-
-            // since they are sorted by decreasing level, once we get to the specified level we can stop comparing
-            if (!atLevel){
-                if (currentLevel <= priceLevelTarget) {
-                    atLevel = true;
-                    finalList.add(r);
-                }
-            }else{
-                finalList.add(r);
-            }
         }
+
+        // sort restaurants by ascending price level
+        List<RestaurantSummary> finalList = new ArrayList<>(validRestaurants.keySet());
+        finalList.sort( (a,b) -> Integer.compare(validRestaurants.get(b), validRestaurants.get(a)));
 
         return finalList;
     }
