@@ -58,12 +58,43 @@ public class UI {
         list.forEach(r -> System.out.println(r));
     }
 
+    public void doRestaurantsInNeighborhoodByPriceLevel(Scanner scanner) {
+        System.out.println("Enter a neighborhood name: ");
+        String name = scanner.nextLine().trim();
+
+        String priceLevel = "";
+        boolean validPriceLevel = false;
+        while (!validPriceLevel) {
+            System.out.println("Enter a price level (an integer 1 to 4): ");
+            priceLevel = scanner.nextLine().trim();
+            try{
+                int level = Integer.parseInt(priceLevel);
+                if (level > 0 && level < 5) {
+                    validPriceLevel = true;
+                }else{
+                    System.out.println("Invalid selection");
+                }
+            }catch(NumberFormatException e){
+                System.out.println("Invalid selection");
+            }
+        }
+        List<RestaurantSummary> list = processor.getRestaurantsInNeighborhoodByPriceLevel(name, priceLevel);
+
+        if (list.isEmpty()){
+            System.out.println("No restaurants found");
+            return;
+        }
+        list.forEach(r -> System.out.println(r));
+
+    }
+
     public void showMenu(){
         System.out.println("""
                 1: Show inspection for restaurant
                 2: Show restaurant info
                 3: Get restaurants in neighborhood
                 4: Get best restaurants by cuisine in neighborhood
+                5: Get restaurants in neighborhood at a given price level or lower
                 0: Exit""");
     }
 
@@ -86,6 +117,8 @@ public class UI {
                 doRestaurantsInNeighborhood(scanner);
             } else if (option == 4) {
                 doBestRestaurantsByCuisineInNeighborhood(scanner);
+            } else if (option == 5) {
+                doRestaurantsInNeighborhoodByPriceLevel(scanner);
             } else if (option == 0){
                 break;
             }else{

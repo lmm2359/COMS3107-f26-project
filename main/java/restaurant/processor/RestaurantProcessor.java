@@ -101,6 +101,41 @@ public class RestaurantProcessor {
         return results;
     }
 
+    public List<RestaurantSummary> getRestaurantsInNeighborhoodByPriceLevel(String neighborhood, String priceLevelTarget) {
+        List<RestaurantSummary> neighborhoodRestaurants = getRestauarantsInNeighborhoodList(neighborhood);
+
+        // return empty list if no restaurants for that neighborhood are found
+        if (neighborhoodRestaurants.isEmpty()) {
+            return neighborhoodRestaurants;
+        }
+
+        // sort restaurants by ascending price level
+        neighborhoodRestaurants.sort( (a,b) -> -1 * a.priceLevel.compareToIgnoreCase(b.priceLevel));
+
+        // only take restaurants that are at or below the given price level
+        List<RestaurantSummary> finalList = new ArrayList<>();
+        boolean atLevel = false;
+        for (RestaurantSummary r : neighborhoodRestaurants) {
+            //first check that the price level is a number, because there are some errors in the data
+            if ( Character.isLetter(r.rating.charAt(0))){
+                continue;
+            }
+
+            // since they are sorted by decreasing level, once we get to the specified level we can stop comparing
+            if (!atLevel){
+                if (r.priceLevel.compareTo(priceLevelTarget) <= 0) {
+                    atLevel = true;
+                    finalList.add(r);
+                }else{
+                    continue;
+                }
+            }
+            finalList.add(r);
+        }
+
+        return finalList;
+    }
+
     // ---------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------
