@@ -47,8 +47,24 @@ public class UI {
         list.forEach(r -> System.out.println(r));
     }
 
+    public void doBestRestaurantsByCuisineInNeighborhood(Scanner scanner) {
+        System.out.println("Enter a neighborhood name: ");
+        String name = scanner.nextLine().trim();
+        List<RestaurantSummary> list = processor.getBestRestaurantsByCuisineInNeighborhood(name.toUpperCase());
+        if (list.isEmpty()){
+            System.out.println("No restaurants found");
+            return;
+        }
+        list.forEach(r -> System.out.println(r));
+    }
+
     public void showMenu(){
-        System.out.println("1: Show inspection for restaurant\n2: Show restaurant info\n3: Get restaurants in neighborhood\n0: Exit");
+        System.out.println("""
+                1: Show inspection for restaurant
+                2: Show restaurant info
+                3: Get restaurants in neighborhood
+                4: Get best restaurants by cuisine in neighborhood
+                0: Exit""");
     }
 
     public void showNoDataFound(){
@@ -66,8 +82,10 @@ public class UI {
                 doInspectionForRestaurant(scanner);
             } else if (option == 2){
                 doRestaurantInfo(scanner);
-            } else if (option == 3){
+            } else if (option == 3) {
                 doRestaurantsInNeighborhood(scanner);
+            } else if (option == 4) {
+                doBestRestaurantsByCuisineInNeighborhood(scanner);
             } else if (option == 0){
                 break;
             }else{

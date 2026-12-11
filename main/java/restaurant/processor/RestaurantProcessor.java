@@ -39,6 +39,50 @@ public class RestaurantProcessor {
     public List<RestaurantSummary> getRestaurantsInNeighborhood(String neighborhood) {
         requireNonBlank(neighborhood, "Neighborhood");
 
+        List<RestaurantSummary> results = getRestauarantsInNeighborhoodList(neighborhood);
+        results.sort((a, b) ->a.restaurant.compareToIgnoreCase(b.restaurant));
+        return results;
+    }
+
+    public List<RestaurantSummary> getBestRestaurantsByCuisineInNeighborhood(String neighborhood) {
+        requireNonBlank(neighborhood, "Neighborhood");
+        List<RestaurantSummary> results = getRestauarantsInNeighborhoodList(neighborhood);
+
+        // return empty list if no restaurants for that neighborhood are found
+        if (results.isEmpty()) {
+            return results;
+        }
+
+        //sort by cuisine and rating
+        results.sort((a, b) -> {
+            int cmp = a.cuisine.compareToIgnoreCase(b.cuisine);
+            if (cmp != 0) {
+                return cmp;
+            }
+            // if they are the same cuisine, sort by rating using string comparison, highest to lowest
+            return -1 * a.rating.compareToIgnoreCase(b.rating);
+        });
+
+        //find highest rated restaurant for each cuisine
+        List<RestaurantSummary> finalList = new ArrayList<>();
+
+        for (RestaurantSummary r : results) {
+            //first check that the rating is a number, because there are some errors in the data
+            if ( Character.isLetter(r.rating.charAt(0))){
+                continue;
+            }
+            //add it to the final list if it is the first restaurant of that cuisine type, since they are in descending order
+            if (finalList.isEmpty() || !r.cuisine.equalsIgnoreCase(finalList.getLast().cuisine)) {
+                finalList.add(r);
+            } else if (r.rating.equalsIgnoreCase(finalList.getLast().rating)) {
+                //if there are more than 1 restaurants of the same cuisine with the highest rating include all of them
+                finalList.add(r);
+            }
+        }
+        return finalList;
+    }
+
+    private List<RestaurantSummary> getRestauarantsInNeighborhoodList(String neighborhood) {
         Set<String> zipsInNeighborhood = new HashSet<>();
         for (ZipCode z : zipCodes) {
             // System.out.println(z.neighborhood);
@@ -54,7 +98,6 @@ public class RestaurantProcessor {
             }
         }
 
-        results.sort((a, b) ->a.restaurant.compareToIgnoreCase(b.restaurant));
         return results;
     }
 
