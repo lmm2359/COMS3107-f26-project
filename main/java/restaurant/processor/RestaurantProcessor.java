@@ -145,50 +145,7 @@ public class RestaurantProcessor {
         return results;
     }
 
-    // ---------------------------------------------------------------------
-    // Helpers
-    // ---------------------------------------------------------------------
-
-    /** Joins a rating with its inspection (matched by restaurant name). */
-    RestaurantSummary buildSummary(Rating r) {
-        Optional<Inspection> inspection = Optional.empty();//findInspection(r.restaurant);
-        for (Inspection in : inspections) {
-            if (sameText(in.restaurant, r.restaurant)) {
-                inspection = Optional.of(in);
-                break;
-            }
-        }
-
-        // A restaurant in ratings.csv might still be missing from inspections.csv.
-        String street = inspection.map(i -> i.street).orElse("N/A");
-        String grade = inspection.map(i -> i.grade).orElse("N/A");
-        String score = inspection.map(i -> i.score).orElse("N/A");
-
-        return new RestaurantSummary(
-                r.restaurant, street, r.zip, r.cuisine, r.rating, r.priceLevel, grade, score);
-    }
-
-    static boolean sameText(String a, String b) {
-        return a != null && b != null && a.replace(" ","").equalsIgnoreCase(b.replace(" ",""));
-    }
-
-    private static void requireNonBlank(String value, String label) {
-        if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(label + " must not be empty.");
-        }
-    }
-
-    public Optional<RestaurantSummary> getRestaurantInfo(String name){
-        requireNonBlank(name, "Restaurant Name");
-        for(Rating r : ratings){
-            if(sameText(r.restaurant, name)){
-                return Optional.of(buildSummary(r));
-            }
-        }
-        return Optional.empty();
-    }
-
-    public List<RestaurantSummary> getRestaurantsByCuisine(String neighborhood, String cuisine){
+    public List<RestaurantSummary> getRestaurantsByNeighborhoodAndCuisine(String neighborhood, String cuisine){
         requireNonBlank(neighborhood, "Neighborhood");
         requireNonBlank(cuisine, "Cuisine");
 
@@ -307,5 +264,48 @@ public class RestaurantProcessor {
                 mostCommonCuisines
         );
         return report;
+    }
+
+    // ---------------------------------------------------------------------
+    // Helpers
+    // ---------------------------------------------------------------------
+
+    /** Joins a rating with its inspection (matched by restaurant name). */
+    RestaurantSummary buildSummary(Rating r) {
+        Optional<Inspection> inspection = Optional.empty();//findInspection(r.restaurant);
+        for (Inspection in : inspections) {
+            if (sameText(in.restaurant, r.restaurant)) {
+                inspection = Optional.of(in);
+                break;
+            }
+        }
+
+        // A restaurant in ratings.csv might still be missing from inspections.csv.
+        String street = inspection.map(i -> i.street).orElse("N/A");
+        String grade = inspection.map(i -> i.grade).orElse("N/A");
+        String score = inspection.map(i -> i.score).orElse("N/A");
+
+        return new RestaurantSummary(
+                r.restaurant, street, r.zip, r.cuisine, r.rating, r.priceLevel, grade, score);
+    }
+
+    static boolean sameText(String a, String b) {
+        return a != null && b != null && a.replace(" ","").equalsIgnoreCase(b.replace(" ",""));
+    }
+
+    private static void requireNonBlank(String value, String label) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(label + " must not be empty.");
+        }
+    }
+
+    public Optional<RestaurantSummary> getRestaurantInfo(String name){
+        requireNonBlank(name, "Restaurant Name");
+        for(Rating r : ratings){
+            if(sameText(r.restaurant, name)){
+                return Optional.of(buildSummary(r));
+            }
+        }
+        return Optional.empty();
     }
 }
