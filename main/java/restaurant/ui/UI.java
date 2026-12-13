@@ -65,6 +65,8 @@ public class UI {
         String name = scanner.nextLine().trim();
         boolean validPriceLevel = false;
         int level = 0;
+
+        //continue prompting user until they input a valid price level
         while (!validPriceLevel) {
             System.out.println("Enter a price level (an integer 1 to 4): ");
             String priceLevel = scanner.nextLine().trim();
@@ -81,6 +83,7 @@ public class UI {
         }
         List<RestaurantSummary> list = processor.getRestaurantsInNeighborhoodByPriceLevel(name, level);
 
+        //if no restaurants for that neighborhood were found or none had valid price levels, print message
         if (list == null || list.isEmpty()){
             System.out.println("No restaurants found");
             return;

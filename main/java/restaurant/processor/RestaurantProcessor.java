@@ -95,11 +95,12 @@ public class RestaurantProcessor {
     }
 
     public List<RestaurantSummary> getRestaurantsInNeighborhoodByPriceLevel(String neighborhood, int priceLevelTarget) {
-        List<RestaurantSummary> neighborhoodRestaurants = getRestauarantsInNeighborhoodList(neighborhood);
+
         requireNonBlank(neighborhood, "Neighborhood");
         if (priceLevelTarget < 1 || priceLevelTarget > 4) {
             throw new IllegalArgumentException("Price level must be between 1 and 4.");
         }
+        List<RestaurantSummary> neighborhoodRestaurants = getRestauarantsInNeighborhoodList(neighborhood);
         // return empty list if no restaurants for that neighborhood are found
         if (neighborhoodRestaurants.isEmpty()) {
             return null;
@@ -110,7 +111,12 @@ public class RestaurantProcessor {
 
         for (RestaurantSummary rs : neighborhoodRestaurants) {
             try {
-                int level = Integer.parseInt(rs.priceLevel);
+                double value = Double.parseDouble(rs.priceLevel);
+
+                if (!Double.isFinite(value) || value != Math.floor(value)) {
+                    continue; // Skip invalid price level data
+                }
+                int level = (int)value;
                 if (level <= priceLevelTarget && level > 0) {
                     validRestaurants.put(rs,level);
                 }
@@ -129,7 +135,6 @@ public class RestaurantProcessor {
     private List<RestaurantSummary> getRestauarantsInNeighborhoodList(String neighborhood) {
         Set<String> zipsInNeighborhood = new HashSet<>();
         for (ZipCode z : zipCodes) {
-            // System.out.println(z.neighborhood);
             if (sameText(z.neighborhood, neighborhood)) {
                 zipsInNeighborhood.add(z.zip.trim());
             }
