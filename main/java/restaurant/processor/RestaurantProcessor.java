@@ -150,6 +150,127 @@ public class RestaurantProcessor {
         return results;
     }
 
+    public List<RestaurantSummary> getRestaurantsByNeighborhoodAndCuisine(String neighborhood, String cuisine){
+        requireNonBlank(neighborhood, "Neighborhood");
+        requireNonBlank(cuisine, "Cuisine");
+
+        List<RestaurantSummary> neighborhoodRestaurants = getRestaurantsInNeighborhood(neighborhood);
+        List<RestaurantSummary> results = new ArrayList<>();
+
+        for(RestaurantSummary r : neighborhoodRestaurants){
+            if(sameText(r.cuisine, cuisine)){
+                results.add(r);
+            }
+        }
+        return results;
+    }
+
+    public NeighborhoodReport getNeighborhoodReport(String neighborhood) {
+        requireNonBlank(neighborhood, "Neighborhood");
+
+        List<RestaurantSummary> neighborhoodRestaurants =
+                getRestaurantsInNeighborhood(neighborhood);
+        if (neighborhoodRestaurants.isEmpty()) {
+            return null;
+        }
+
+        int restaurantCount = neighborhoodRestaurants.size();
+        double averageRating = 0;
+        int validRatingCount = 0;
+        double averageInspectionScore = 0;
+        int validScoreCount = 0;
+        double averagePriceLevel = 0;
+        int validPriceCount = 0;
+
+        List<String> mostCommonCuisines = new ArrayList<>();
+        Map<String, Integer> cuisineCounts =
+                new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+
+        for (RestaurantSummary r : neighborhoodRestaurants) {
+            try {
+                if (r.rating != null) {
+                    double rating = Double.parseDouble(r.rating);
+                    if (Double.isFinite(rating)) {
+                        averageRating += rating;
+                        validRatingCount++;
+                    }
+                }
+            } catch (NumberFormatException e) {
+                // Ignore invalid ratings
+            }
+            try {
+                if (r.inspectionScore != null) {
+                    double score = Double.parseDouble(r.inspectionScore);
+                    if (Double.isFinite(score)) {
+                        averageInspectionScore += score;
+                        validScoreCount++;
+                    }
+                }
+            } catch (NumberFormatException e) {
+                // Ignore invalid inspection scores
+            }
+            try {
+                if (r.priceLevel != null) {
+                    double price = Double.parseDouble(r.priceLevel);
+                    if (price >= 1 && price <= 4 && price == (int) price) {
+                        averagePriceLevel += price;
+                        validPriceCount++;
+                    }
+                }
+            } catch (NumberFormatException e) {
+                // Ignore invalid price levels
+            }
+            if (r.cuisine != null && !r.cuisine.isBlank()) {
+                String cuisine = r.cuisine.trim();
+                if (cuisineCounts.containsKey(cuisine)) {
+                    cuisineCounts.put(cuisine, cuisineCounts.get(cuisine) + 1);
+                } else {
+                    cuisineCounts.put(cuisine, 1);
+                }
+            }
+        }
+
+        if (validRatingCount > 0) {
+            averageRating = averageRating / validRatingCount;
+        } else {
+            averageRating = Double.NaN;
+        }
+
+        if (validScoreCount > 0) {
+            averageInspectionScore = averageInspectionScore / validScoreCount;
+        } else {
+            averageInspectionScore = Double.NaN;
+        }
+
+        if (validPriceCount > 0) {
+            averagePriceLevel = averagePriceLevel / validPriceCount;
+        } else {
+            averagePriceLevel = Double.NaN;
+        }
+
+        int maxCount = 0;
+        for (int count : cuisineCounts.values()) {
+            if (count > maxCount) {
+                maxCount = count;
+            }
+        }
+
+        for (String cuisine : cuisineCounts.keySet()) {
+            if (cuisineCounts.get(cuisine) == maxCount) {
+                mostCommonCuisines.add(cuisine);
+            }
+        }
+
+        NeighborhoodReport report = new NeighborhoodReport(
+                restaurantCount,
+                averageRating,
+                averageInspectionScore,
+                averagePriceLevel,
+                mostCommonCuisines
+        );
+        return report;
+    }
+
     // ---------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------
