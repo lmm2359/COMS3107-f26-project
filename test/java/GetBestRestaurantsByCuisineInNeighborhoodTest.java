@@ -1,5 +1,4 @@
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Disabled;
 import restaurant.common.Inspection;
 import restaurant.common.Rating;
 import restaurant.common.RestaurantSummary;
@@ -188,6 +187,31 @@ public class GetBestRestaurantsByCuisineInNeighborhoodTest {
             public List<Rating> readRatings(){
                 return List.of(new Rating("Carbone", "10012", "Italian", "4.8", "4"),
                         new Rating("Bar Pitti", "10012", "Italian", "hello", "4"));
+            }
+        };
+
+        ZipCodeReader zcr = new ZipCodeReader("unused.csv"){
+            @Override
+            public List<ZipCode> readZipCodes(){
+                return List.of(new ZipCode("Manhattan","Greenwich Village","10012"));
+            }
+        };
+
+        RestaurantProcessor processor = new RestaurantProcessor(rr,getEmptyInspectionReader(),zcr);
+        Map<String, Set<RestaurantSummary>> result = processor.getBestRestaurantsByCuisineInNeighborhood("Greenwich Village");
+
+        assertEquals(1, result.size());
+        assertEquals(1, result.get("Italian").size());
+        assertEquals("Carbone", result.get("Italian").iterator().next().restaurant);
+    }
+
+    @Test
+    void ignoresNonFiniteReviewRatingsTest() {
+        RatingReader rr = new RatingReader("unused.csv"){
+            @Override
+            public List<Rating> readRatings(){
+                return List.of(new Rating("Carbone", "10012", "Italian", "4.8", "4"),
+                        new Rating("Bar Pitti", "10012", "Italian", "NaN", "4"));
             }
         };
 

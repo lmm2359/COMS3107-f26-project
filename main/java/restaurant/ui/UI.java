@@ -154,25 +154,35 @@ public class UI {
         while (true){
             showMenu();
             System.out.println("Hello! Please select an option: ");
-            int option = Integer.parseInt(scanner.nextLine().trim());
-            if (option == 1){
-                doInspectionForRestaurant(scanner);
-            } else if (option == 2){
-                doRestaurantInfo(scanner);
-            } else if (option == 3) {
-                doRestaurantsInNeighborhood(scanner);
-            } else if (option == 4) {
-                doBestRestaurantsByCuisineInNeighborhood(scanner);
-            } else if (option == 5) {
-                doRestaurantsInNeighborhoodByPriceLevel(scanner);
-            } else if (option == 6) {
-                doRestaurantsByNeighborhoodAndCuisine(scanner);
-            } else if (option == 7) {
-                doNeighborhoodReport(scanner);
-            } else if (option == 0){
-                break;
-            }else{
+            int option;
+            try {
+                option = Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
                 System.out.println("Invalid selection");
+                continue;
+            }
+            try {
+                if (option == 1) {
+                    doInspectionForRestaurant(scanner);
+                } else if (option == 2) {
+                    doRestaurantInfo(scanner);
+                } else if (option == 3) {
+                    doRestaurantsInNeighborhood(scanner);
+                } else if (option == 4) {
+                    doBestRestaurantsByCuisineInNeighborhood(scanner);
+                } else if (option == 5) {
+                    doRestaurantsInNeighborhoodByPriceLevel(scanner);
+                } else if (option == 6) {
+                    doRestaurantsByNeighborhoodAndCuisine(scanner);
+                } else if (option == 7) {
+                    doNeighborhoodReport(scanner);
+                } else if (option == 0) {
+                    break;
+                } else {
+                    System.out.println("Invalid selection");
+                }
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
             }
         }
     }

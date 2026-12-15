@@ -63,6 +63,9 @@ public class RestaurantProcessor {
             //first check that the rating is a number, because there are some errors in the data
             try {
                 currentRating = Double.parseDouble(r.rating);
+                if (!Double.isFinite(currentRating)) {
+                    continue;
+                }
             } catch (NumberFormatException e) {
                 continue;
             }

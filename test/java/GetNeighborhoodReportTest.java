@@ -195,6 +195,58 @@ class GetNeighborhoodReportTest {
     }
 
     @Test
+    void ignoresNullCuisineTest() {
+        RestaurantProcessor p = createProcessor(
+                Arrays.asList(
+                        rating("A", null, "4", "2"),
+                        rating("B", "Pizza", "3", "2")
+                ),
+                Collections.emptyList()
+        );
+
+        NeighborhoodReport report = p.getNeighborhoodReport("Harlem");
+
+        assertEquals(2, report.restaurantCount);
+        assertEquals(List.of("Pizza"), report.mostCommonCuisines);
+    }
+
+    @Test
+    void ignoresBlankCuisineTest() {
+        RestaurantProcessor p = createProcessor(
+                Arrays.asList(
+                        rating("A", "", "4", "2"),
+                        rating("B", "   ", "3", "2"),
+                        rating("C", "Pizza", "4", "2")
+                ),
+                Collections.emptyList()
+        );
+
+        NeighborhoodReport report = p.getNeighborhoodReport("Harlem");
+
+        assertEquals(3, report.restaurantCount);
+        assertEquals(List.of("Pizza"), report.mostCommonCuisines);
+    }
+
+    @Test
+    void ignoresNullInspectionScoreTest() {
+        RestaurantProcessor p = createProcessor(
+                Arrays.asList(
+                        rating("A", "Pizza", "4", "2"),
+                        rating("B", "Pizza", "3", "2")
+                ),
+                Arrays.asList(
+                        inspection("A", null),
+                        inspection("B", "10")
+                )
+        );
+
+        NeighborhoodReport report = p.getNeighborhoodReport("Harlem");
+
+        assertEquals(2, report.restaurantCount);
+        assertEquals(10.0, report.averageInspectionScore, 0.001);
+    }
+
+    @Test
     void emptyNeighborhoodTest() {
         RestaurantProcessor p = createProcessor(
                 Collections.singletonList(
