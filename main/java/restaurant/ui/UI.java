@@ -91,6 +91,46 @@ public class UI {
         list.forEach(r -> System.out.println(r));
 
     }
+    public void doRestaurantsByNeighborhoodAndCuisine(Scanner scanner) {
+        System.out.println("Enter a neighborhood name: ");
+        String neighborhood = scanner.nextLine().trim();
+
+        System.out.println("Enter a cuisine type: ");
+        String cuisine = scanner.nextLine().trim();
+
+        try {
+            List<RestaurantSummary> results = processor.getRestaurantsByNeighborhoodAndCuisine(neighborhood, cuisine);
+
+            if (results.isEmpty()) {
+                System.out.println("No restaurants found");
+                return;
+            }
+
+            results.forEach(r -> System.out.println(r));
+
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public void doNeighborhoodReport(Scanner scanner) {
+        System.out.println("Enter a neighborhood name: ");
+        String neighborhood = scanner.nextLine().trim();
+
+        try {
+            NeighborhoodReport report = processor.getNeighborhoodReport(neighborhood);
+
+            if (report == null) {
+                System.out.println("No restaurants found");
+                return;
+            }
+
+            System.out.println(report);
+
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
 
     public void showMenu(){
         System.out.println("""
@@ -99,6 +139,8 @@ public class UI {
                 3: Get restaurants in neighborhood
                 4: Get best restaurants by cuisine in neighborhood
                 5: Get restaurants in neighborhood at a given price level or lower
+                6: Get restaurants in neighborhood by cuisine
+                7: Get Neighborhood report
                 0: Exit""");
     }
 
@@ -123,6 +165,10 @@ public class UI {
                 doBestRestaurantsByCuisineInNeighborhood(scanner);
             } else if (option == 5) {
                 doRestaurantsInNeighborhoodByPriceLevel(scanner);
+            } else if (option == 6) {
+                doRestaurantsByNeighborhoodAndCuisine(scanner);
+            } else if (option == 7) {
+                doNeighborhoodReport(scanner);
             } else if (option == 0){
                 break;
             }else{
